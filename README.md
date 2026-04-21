@@ -1,3 +1,8 @@
+# CS50P Final Project - Manga-Recommender
+
+#### Video Demo:  https://youtube.com/shorts/hvHfXspjj0A?feature=share
+#### Description:
+
 # 🎌 日文漫畫推薦系統 / Japanese Manga Recommender
 
 一個基於命令列的日文漫畫推薦工具，透過 Jikan API v4 (MyAnimeList) 取得資料並推薦漫畫。
@@ -107,6 +112,27 @@ This program uses the [Jikan API v4](https://docs.api.jikan.moe/), an unofficial
 - 無需 API Key / No API key required
 - 有速率限制 (每秒約 3 次請求) / Rate limited (~3 requests/sec)
 - 端點 / Endpoint: `GET https://api.jikan.moe/v4/manga`
+
+---
+
+## Design Choices
+
+### Why `rich`?
+
+The `rich` library provides a significantly better terminal UX — colored panels, formatted tables, styled text, and live spinners — all with minimal code. Instead of building a custom ANSI escape-code layer, `rich` handles cross-platform terminal rendering out of the box. The program gracefully degrades to plain text when `rich` is not installed, so it remains fully functional in minimal environments.
+
+### Why separate `fetch_manga` and `display_results`?
+
+Splitting data fetching from display follows the **separation of concerns** principle. `fetch_manga` is a pure data function: it takes genre IDs and chapter range, calls the API, filters results, and returns a list of dictionaries. `display_results` takes that list and handles all presentation logic. This separation makes the code easier to test (you can unit-test fetching with mocked API responses without dealing with terminal output), easier to maintain (changing the UI doesn't touch API logic, and vice versa), and easier to extend (e.g., swapping in a different output format like JSON or HTML would only require a new display function).
+
+### Why Jikan API instead of BeautifulSoup web scraping?
+
+Using the [Jikan API](https://docs.api.jikan.moe/) (a RESTful wrapper around MyAnimeList) was chosen over scraping with BeautifulSoup for several reasons:
+
+1. **Structured data** — The API returns clean JSON with well-defined fields (score, chapters, genres, synopsis), eliminating the fragile CSS/XPath selectors that break whenever a website redesigns.
+2. **Reliability** — Web scraping is inherently brittle; a single HTML layout change on MAL could break the entire program. An API contract is far more stable.
+3. **Legality & ethics** — MAL's Terms of Service discourage scraping. Jikan provides the same data through a legitimate, community-maintained API with no authentication required.
+4. **Simplicity** — A single `requests.get()` call replaces what would otherwise be a multi-step process of fetching HTML, parsing the DOM, and extracting data from nested tags.
 
 ---
 
